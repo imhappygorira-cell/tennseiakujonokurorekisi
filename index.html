@@ -14,21 +14,24 @@
 </head>
 <body>
   <h2>YouTube専用プレイヤー</h2>
-  <input type="text" id="urlInput" placeholder="YouTubeのURLを貼り付け">
+  <input type="text" id="urlInput" placeholder="検索ワード または YouTubeのURL">
   <br>
-  <button onclick="playVideo()">再生する</button>
+  <button onclick="playVideo()">検索 / 再生する</button>
   <div class="box">
     <iframe id="player" allowfullscreen></iframe>
   </div>
   <script>
     function playVideo() {
       const input = document.getElementById('urlInput').value.trim();
-      const match = input.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
-      const videoId = match ? match[1] : (input.length === 11 ? input : '');
+      if (!input) return;
+      const decoded = decodeURIComponent(input);
+      const match = decoded.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+      const videoId = match ? match[1] : (input.length === 11 && !input.includes(' ') ? input : '');
+      const domain = 'https://youtube-nocookie.com';
       if (videoId) {
-        document.getElementById('player').src = 'https://youtube-nocookie.com' + videoId + '?autoplay=1';
+        document.getElementById('player').src = domain + '/embed/' + videoId + '?autoplay=1';
       } else {
-        alert('正しいYouTubeのURLを入力してください');
+        document.getElementById('player').src = domain + '/embed?listType=search&list=' + encodeURIComponent(input);
       }
     }
   </script>
